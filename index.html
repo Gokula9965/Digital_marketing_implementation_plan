@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Implementation Plan — Digital Marketing Content Pipeline</title>
+   <style>
+      * {
+         margin: 0;
+         padding: 0;
+         box-sizing: border-box;
+      }
+
+      body {
+         font-family: 'Segoe UI', Arial, sans-serif;
+         background: #1a1a2e;
+         color: #e0e0e0;
+         padding: 40px;
+         line-height: 1.7;
+      }
+
+      h1 {
+         text-align: center;
+         font-size: 26px;
+         color: #fff;
+         margin-bottom: 5px;
+      }
+
+      h2 {
+         font-size: 20px;
+         color: #00d4ff;
+         margin: 35px 0 12px 0;
+         padding-bottom: 6px;
+         border-bottom: 2px solid #00d4ff33;
+      }
+
+      h3 {
+         font-size: 16px;
+         color: #ff9800;
+         margin: 20px 0 8px 0;
+      }
+
+      .subtitle {
+         text-align: center;
+         color: #888;
+         font-size: 14px;
+         margin-bottom: 30px;
+      }
+
+      table {
+         width: 100%;
+         border-collapse: collapse;
+         margin-bottom: 15px;
+         background: #16213e;
+         border-radius: 8px;
+         overflow: hidden;
+      }
+
+      th {
+         background: #0f3460;
+         color: #00d4ff;
+         padding: 10px 14px;
+         text-align: left;
+         font-size: 13px;
+      }
+
+      td {
+         padding: 8px 14px;
+         border-bottom: 1px solid #1a1a3e;
+         font-size: 13px;
+      }
+
+      tr:last-child td {
+         border-bottom: none;
+      }
+
+      tr:hover td {
+         background: #1a2a4e;
+      }
+
+      pre {
+         background: #0d1b2a;
+         border: 1px solid #0f3460;
+         border-radius: 8px;
+         padding: 18px;
+         font-size: 13px;
+         line-height: 1.6;
+         overflow-x: auto;
+         margin: 10px 0 15px 0;
+         color: #b0c4de;
+         font-family: 'Consolas', 'Courier New', monospace;
+      }
+
+      hr {
+         border: 1px solid #0f3460;
+         margin: 35px 0;
+      }
+
+      .badge {
+         display: inline-block;
+         padding: 2px 10px;
+         border-radius: 12px;
+         font-size: 11px;
+         font-weight: 600;
+         margin-right: 5px;
+      }
+
+      .cron {
+         background: #1b5e20;
+         color: #a5d6a7;
+      }
+
+      .webhook {
+         background: #e65100;
+         color: #ffcc80;
+      }
+
+      .human {
+         background: #4a148c;
+         color: #ce93d8;
+      }
+
+      .bold {
+         color: #fff;
+         font-weight: 600;
+      }
+
+      ul {
+         margin: 8px 0 8px 20px;
+      }
+
+      li {
+         margin: 4px 0;
+         font-size: 13px;
+      }
+
+      .flow-box {
+         background: #0d1b2a;
+         border: 1px solid #0f3460;
+         border-radius: 8px;
+         padding: 20px;
+         margin: 15px 0;
+      }
+
+      .summary-box {
+         background: #16213e;
+         border: 1px solid #0f3460;
+         border-radius: 8px;
+         padding: 20px;
+         margin-top: 20px;
+         text-align: center;
+      }
+
+      .summary-box p {
+         font-size: 16px;
+         margin: 8px 0;
+      }
+
+      .architecture-diagram {
+         background: #0d1b2a;
+         border: 1px solid #0f3460;
+         border-radius: 12px;
+         padding: 24px;
+         margin: 12px 0 18px;
+      }
+
+      .architecture-row {
+         display: grid;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 16px;
+      }
+
+      .architecture-box {
+         background: #16213e;
+         border: 1px solid #2b4f77;
+         border-radius: 9px;
+         padding: 16px;
+         text-align: center;
+      }
+
+      .architecture-box h4 {
+         color: #00d4ff;
+         font-size: 14px;
+         margin-bottom: 7px;
+      }
+
+      .architecture-box p {
+         color: #b0c4de;
+         font-size: 12px;
+         line-height: 1.6;
+      }
+
+      .architecture-box.backend {
+         border-color: #ff9800;
+         text-align: left;
+      }
+
+      .architecture-box.backend h4,
+      .architecture-box.airtable h4 {
+         text-align: center;
+      }
+
+      .architecture-box.airtable {
+         border-color: #00d4ff;
+      }
+
+      .architecture-box.people {
+         max-width: 420px;
+         margin: 0 auto;
+         border-color: #9c6ade;
+      }
+
+      .architecture-box.external {
+         border-color: #4caf50;
+      }
+
+      .component-grid {
+         display: grid;
+         grid-template-columns: repeat(3, minmax(0, 1fr));
+         gap: 10px;
+         margin-top: 12px;
+      }
+
+      .component-grid.agents {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .component {
+         background: #0d1b2a;
+         border: 1px solid #294766;
+         border-radius: 6px;
+         padding: 10px;
+         color: #fff;
+         font-size: 12px;
+         font-weight: 600;
+      }
+
+      .component small {
+         display: block;
+         color: #8facbf;
+         font-weight: 400;
+         margin-top: 3px;
+      }
+
+      .architecture-arrow {
+         color: #7da8c9;
+         font-size: 12px;
+         font-weight: 600;
+         text-align: center;
+         padding: 8px 0;
+      }
+
+      .backend-grid {
+         display: grid;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 9px;
+         margin: 12px 0;
+      }
+
+      .agent-card {
+         background: #0d1b2a;
+         border-radius: 6px;
+         padding: 9px 11px;
+         color: #e0e0e0;
+         font-size: 12px;
+      }
+
+      .agent-card span {
+         display: block;
+         color: #8facbf;
+         font-size: 10px;
+         margin-top: 2px;
+      }
+
+      .queue-row {
+         display: grid;
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         gap: 10px;
+         margin: 10px 0;
+      }
+
+      .queue {
+         background: #0d1b2a;
+         border-radius: 6px;
+         padding: 10px;
+         color: #fff;
+         font-size: 12px;
+         font-weight: 600;
+      }
+
+      .architecture-note {
+         color: #a9bfd0;
+         font-size: 12px;
+         margin: 0 0 18px;
+      }
+
+      .tech-architecture {
+         max-width: 920px;
+         margin: 18px auto;
+         padding: 26px;
+         background: linear-gradient(145deg, #0b1928, #0e2033);
+         border: 1px solid #1f5b82;
+         border-radius: 12px;
+         box-shadow: 0 12px 30px #00000033;
+      }
+
+      .tech-layer {
+         border: 1px solid #47708d;
+         border-radius: 9px;
+         padding: 18px;
+         background: #12253a;
+      }
+
+      .tech-layer.backend-layer {
+         border-color: #d48722;
+      }
+
+      .tech-title {
+         text-align: center;
+         color: #e8f5ff;
+         font-size: 14px;
+         font-weight: 700;
+         letter-spacing: 1px;
+         margin-bottom: 14px;
+      }
+
+      .tech-row {
+         display: grid;
+         gap: 12px;
+      }
+
+      .tech-row.two {
+         grid-template-columns: repeat(2, minmax(0, 1fr));
+         max-width: 580px;
+         margin: auto;
+      }
+
+      .tech-row.four {
+         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .tech-card {
+         padding: 12px 10px;
+         border: 1px solid #5c819b;
+         border-radius: 7px;
+         background: #0b1928;
+         color: #fff;
+         text-align: center;
+         font-size: 13px;
+         font-weight: 600;
+      }
+
+      .tech-card span {
+         display: block;
+         margin-top: 3px;
+         color: #91aec2;
+         font-size: 11px;
+         font-weight: 400;
+      }
+
+      .tech-trigger {
+         max-width: 580px;
+         margin: 12px auto 0;
+         padding: 9px;
+         border-radius: 6px;
+         background: #17334c;
+         color: #b9d4e6;
+         text-align: center;
+         font-size: 11px;
+      }
+
+      .tech-connector {
+         position: relative;
+         height: 50px;
+         color: #5dcfff;
+         text-align: center;
+         font-size: 11px;
+         padding-top: 16px;
+      }
+
+      .tech-connector::before {
+         content: "";
+         position: absolute;
+         top: 0;
+         left: 50%;
+         height: 14px;
+         border-left: 2px solid #5dcfff;
+      }
+
+      .tech-connector::after {
+         content: "▼";
+         display: block;
+         color: #5dcfff;
+         line-height: 13px;
+      }
+
+      .tech-capabilities {
+         display: grid;
+         grid-template-columns: repeat(3, 1fr);
+         gap: 8px;
+         margin-top: 14px;
+      }
+
+      .tech-capability {
+         padding: 8px;
+         border-radius: 5px;
+         background: #17334c;
+         color: #b9d4e6;
+         text-align: center;
+         font-size: 11px;
+      }
+
+      .api-heading {
+         margin-bottom: 10px;
+         color: #70d8a1;
+         text-align: center;
+         font-size: 12px;
+         font-weight: 700;
+         letter-spacing: .8px;
+      }
+
+      .api-grid {
+         display: grid;
+         grid-template-columns: repeat(3, 1fr);
+         gap: 10px;
+      }
+
+      .api-group {
+         padding: 11px;
+         border: 1px solid #32765b;
+         border-radius: 6px;
+         background: #102a28;
+         color: #b7dfcf;
+         text-align: center;
+         font-size: 11px;
+         line-height: 1.7;
+      }
+
+      @media (max-width: 700px) {
+         body {
+            padding: 20px;
+         }
+
+         .architecture-row,
+         .backend-grid,
+         .component-grid {
+            grid-template-columns: 1fr;
+         }
+
+         .component-grid.agents {
+            grid-template-columns: 1fr;
+         }
+
+         .tech-row.two,
+         .tech-row.four,
+         .tech-capabilities,
+         .api-grid {
+            grid-template-columns: 1fr;
+         }
+      }
+   </style>
+</head>
+
+<body>
+
+   <h1>Implementation Plan — Digital Marketing Content Pipeline</h1>
+   <p class="subtitle"><strong>Company:</strong> Justo Global &nbsp;|&nbsp; <strong>Team:</strong> Digital Marketing
+      &nbsp;|&nbsp; <strong>Architecture:</strong> Airtable + Python Backend</p>
+
+   <hr>
+
+   <!-- 1. ARCHITECTURE -->
+   <h2>1. Architecture Overview</h2>
+
+   <div class="tech-architecture"
+      aria-label="Technical architecture with Airtable, Python backend server, agents, and external APIs">
+      <div class="tech-layer">
+         <div class="tech-title">AIRTABLE</div>
+         <div class="tech-row two">
+            <div class="tech-card">Justo Queue<span>Records and status</span></div>
+            <div class="tech-card">Ark Queue<span>Records and status</span></div>
+         </div>
+         <div class="tech-trigger">Airtable Automations &nbsp;·&nbsp; Approved and status field changes</div>
+      </div>
+
+      <div class="tech-connector">Webhooks + pyairtable</div>
+
+      <div class="tech-layer backend-layer">
+         <div class="tech-title">PYTHON BACKEND SERVER</div>
+         <div class="tech-row four">
+            <div class="tech-card">Agent 1<span>Trend Monitor</span></div>
+            <div class="tech-card">Agent 2<span>Gap Analysis</span></div>
+            <div class="tech-card">Agent 3<span>Research Depth</span></div>
+            <div class="tech-card">Agent 4<span>SEO Package</span></div>
+         </div>
+         <div class="tech-capabilities">
+            <div class="tech-capability">APScheduler</div>
+            <div class="tech-capability">FastAPI Webhook Handlers</div>
+            <div class="tech-capability">API Integrations</div>
+            <div class="tech-capability">pyairtable</div>
+            <div class="tech-capability">Email Notifications</div>
+            <div class="tech-capability">Error Logging</div>
+         </div>
+      </div>
+
+      <div class="tech-connector">API calls</div>
+
+      <div class="api-heading">EXTERNAL APIs</div>
+      <div class="api-grid">
+         <div class="api-group">YouTube API<br>Reddit API<br>Google Trends / RSS</div>
+         <div class="api-group">OpenAI / Claude<br>GNews API<br>YouTube Transcripts</div>
+         <div class="api-group">Google Search<br>Bible API<br>Autocomplete</div>
+      </div>
+   </div>
+
+   <p class="architecture-note">The architecture has three parts: Airtable is the workspace and database, the Python
+      server contains the scheduler, webhooks, four agents and email notifications, and the external APIs supply trend,
+      research and AI data.</p>
+
+   <h3>How agents are triggered:</h3>
+   <table>
+      <tr>
+         <th>Agent</th>
+         <th>Trigger</th>
+         <th>Type</th>
+      </tr>
+      <tr>
+         <td class="bold">Agent 1 — Trend Monitoring</td>
+         <td>Runs daily at 8 AM — fetches last 24 hours of trending topics</td>
+         <td><span class="badge cron">CRON</span></td>
+      </tr>
+      <tr>
+         <td class="bold">Agent 2 — Competitor Gap</td>
+         <td>Airtable webhook when "Approved" checkbox = ✅</td>
+         <td><span class="badge webhook">WEBHOOK</span></td>
+      </tr>
+      <tr>
+         <td class="bold">Agent 3 — Research Depth</td>
+         <td>Airtable webhook when Status = "Angle Identified"</td>
+         <td><span class="badge webhook">WEBHOOK</span></td>
+      </tr>
+      <tr>
+         <td class="bold">Agent 4 — SEO Package</td>
+         <td>Airtable webhook when Status = "Script Finalised"</td>
+         <td><span class="badge webhook">WEBHOOK</span></td>
+      </tr>
+   </table>
+
+   <hr>
+
+   <!-- 2. TECH STACK -->
+   <h2>2. Tech Stack</h2>
+   <table>
+      <tr>
+         <th>Layer</th>
+         <th>Technology</th>
+      </tr>
+      <tr>
+         <td class="bold">Backend</td>
+         <td>Python (FastAPI)</td>/tr>
+      <tr>
+         <td class="bold">Database</td>
+         <td>Airtable</td>
+      </tr>
+      <tr>
+         <td class="bold">Airtable Connector</td>
+         <td>pyairtable</td>
+      </tr>
+      <tr>
+         <td class="bold">Scheduling</td>
+         <td>APScheduler</td>
+      </tr>
+      <tr>
+         <td class="bold">Morning brief + stage notifications</td>
+         <td>Email</td>
+
+         <h3>Python Libraries Used</h3>
+         <table>
+            <tr>
+               <th>Library</th>
+               <th>Purpose</th>
+               <th>Used by</th>
+            </tr>
+            <tr>
+               <td class="bold">fastapi</td>
+               <td>Web framework — receives webhook POST requests from Airtable Automations</td>
+               <td>Server</td>
+            </tr>
+            <tr>
+               <td class="bold">pyairtable</td>
+               <td>Connects to Airtable — reads, creates, and updates records in Justo Queue and Ark Queue tables</td>
+               <td>All agents</td>
+            </tr>
+            <tr>
+               <td class="bold">pytrends</td>
+               <td>Fetches Google Trends data — gets daily trending searches for India region</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td class="bold">praw</td>
+               <td>Reddit API wrapper — fetches hot/rising posts from configured subreddits</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td class="bold">feedparser</td>
+               <td>Parses RSS/Atom feeds — reads Google News RSS and Christian media feeds</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td class="bold">apscheduler</td>
+               <td>Background job scheduler — runs Agent 1 automatically at 8 AM daily</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td class="bold">youtube-transcript-api</td>
+               <td>Downloads YouTube video captions/subtitles as plain text</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td class="bold">google-api-python-client</td>
+               <td>Google's official Python client — used to call YouTube Data API v3 (search, list videos)</td>
+               <td>Agent 1, 2, 4</td>
+            </tr>
+            <tr>
+               <td class="bold">requests</td>
+               <td>HTTP client — calls GNews API, Google Custom Search, Bible API, and YouTube/Google
+                  Autocomplete endpoints</td>
+               <td>All agents</td>
+            </tr>
+         </table>
+
+         <h3>How the Server Works</h3>
+         <ul>
+            <li>On startup, it connects to <strong>Airtable</strong> using pyairtable with an API key and Base ID — this
+               gives access to both the Justo Queue and Ark Queue tables</li>
+            <li>It exposes <strong>3 webhook endpoints</strong>: POST /api/agent2, POST /api/agent3, POST /api/agent4 —
+               when Airtable Automations detect a field change, they send a POST request to the corresponding endpoint
+               with the recordId and tableId</li>
+            <li>Each webhook handler receives the payload, identifies which table (Justo or Ark) the record belongs to,
+               and runs the corresponding agent logic <strong>in the background</strong> so the webhook returns
+               immediately</li>
+            <li><strong>APScheduler</strong> is initialised at startup and configured to run Agent 1 automatically every
+               day at 8:00 AM</li>
+         </ul>
+
+         <h3>How Airtable Connection Works (pyairtable)</h3>
+         <ul>
+            <li><strong>Connection:</strong> We initialise pyairtable with the Airtable API key and Base ID. This
+               creates table references for both "Justo Queue" and "Ark Queue"</li>
+            <li><strong>Reading:</strong> When a webhook arrives, we use the recordId to fetch the full record - this
+               gives us all fields like Topic, Channel Flag, Scan Window, etc.</li>
+            <li><strong>Creating:</strong> Agent 1 creates new records by passing a dictionary of field values (Topic,
+               Trend Score, Channel Flag, Status = "New", etc.) to the table's create method</li>
+            <li><strong>Updating:</strong> After each agent completes its work, it updates the record with new field
+               values (e.g., Competitor Coverage, Status change, etc.) using the record's ID</li>
+            <li><strong>Error Logging:</strong> If any agent fails, the error message with timestamp is written to the
+               "Error Log" field of the same Airtable record</li>
+         </ul>
+
+         <hr>
+
+         <!-- 3. AIRTABLE SETUP -->
+         <h2>3. Airtable Setup</h2>
+
+         <h3>Two Tables: Justo Queue + Ark Queue (identical structure)</h3>
+         <table>
+            <tr>
+               <th>Field</th>
+               <th>Type</th>
+               <th>Set by</th>
+            </tr>
+            <tr>
+               <td>Topic</td>
+               <td>Single line text</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Topic Summary</td>
+               <td>Long text</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Trend Score</td>
+               <td>Number (1-10)</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Source Platforms</td>
+               <td>Multi-select</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Channel Flag</td>
+               <td>Single select (Justo/Ark/Both)</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Status</td>
+               <td>Single select</td>
+               <td>Agents + Humans</td>
+            </tr>
+            <tr>
+               <td>Approved</td>
+               <td>Checkbox</td>
+               <td><span class="badge human">HUMAN</span></td>
+            </tr>
+            <tr>
+               <td>Scan Window</td>
+               <td>Number (default 14)</td>
+               <td><span class="badge human">HUMAN</span> (editable)</td>
+            </tr>
+            <tr>
+               <td>Competitor Coverage</td>
+               <td>Long text</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td>Competitor Coverage JSON</td>
+               <td>Long text</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td>Uncovered Angle</td>
+               <td>Long text</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td>Competitor Count</td>
+               <td>Number</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td>Gap Score</td>
+               <td>Single select (High/Medium/Low)</td>
+               <td>Agent 2</td>
+            </tr>
+            <tr>
+               <td>Research Brief</td>
+               <td>Long text</td>
+               <td>Agent 3</td>
+            </tr>
+            <tr>
+               <td>Key Facts</td>
+               <td>Long text</td>
+               <td>Agent 3</td>
+            </tr>
+            <tr>
+               <td>Sources</td>
+               <td>Long text</td>
+               <td>Agent 3</td>
+            </tr>
+            <tr>
+               <td>Script Outline</td>
+               <td>Long text</td>
+               <td>Agent 3</td>
+            </tr>
+            <tr>
+               <td>Scripture References</td>
+               <td>Long text</td>
+               <td>Agent 3 (Ark only)</td>
+            </tr>
+            <tr>
+               <td>Assigned To</td>
+               <td>Single line text</td>
+               <td><span class="badge human">HUMAN</span></td>
+            </tr>
+            <tr>
+               <td>Script Link</td>
+               <td>URL</td>
+               <td><span class="badge human">HUMAN</span></td>
+            </tr>
+            <tr>
+               <td>Title Options</td>
+               <td>Long text</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>SEO Description</td>
+               <td>Long text</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>Tags</td>
+               <td>Long text</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>Thumbnail Concept</td>
+               <td>Long text</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>Primary Keyword</td>
+               <td>Single line text</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>SEO Status</td>
+               <td>Single select</td>
+               <td>Agent 4</td>
+            </tr>
+            <tr>
+               <td>Published URL</td>
+               <td>URL</td>
+               <td><span class="badge human">HUMAN</span></td>
+            </tr>
+            <tr>
+               <td>Cross-Reference ID</td>
+               <td>Link to other queue</td>
+               <td>Agent 1</td>
+            </tr>
+            <tr>
+               <td>Error Log</td>
+               <td>Long text</td>
+               <td>All agents</td>
+            </tr>
+            <tr>
+               <td>Created Date</td>
+               <td>Date</td>
+               <td>Auto</td>
+            </tr>
+            <tr>
+               <td>Last Modified</td>
+               <td>Last modified time</td>
+               <td>Auto</td>
+            </tr>
+         </table>
+
+         <h3>Status Flow</h3>
+         <pre>New → Angle Identified → Research Ready → Script In Progress → Script Finalised → Published</pre>
+
+         <h3>Airtable Webhook Setup (3 webhooks in Airtable Automations)</h3>
+         <table>
+            <tr>
+               <th>Webhook</th>
+               <th>Trigger condition</th>
+               <th>Calls</th>
+            </tr>
+            <tr>
+               <td class="bold">Webhook 1</td>
+               <td>"Approved" checkbox = ✅</td>
+               <td>POST https://your-server.com/api/agent2</td>
+            </tr>
+            <tr>
+               <td class="bold">Webhook 2</td>
+               <td>Status = "Angle Identified"</td>
+               <td>POST https://your-server.com/api/agent3</td>
+            </tr>
+            <tr>
+               <td class="bold">Webhook 3</td>
+               <td>Status = "Script Finalised"</td>
+               <td>POST https://your-server.com/api/agent4</td>
+            </tr>
+         </table>
+
+         <hr>
+
+         <!-- 4. AGENT DETAILS -->
+         <h2>4. Agent Implementation Details</h2>
+
+         <h3>🔍 Agent 1 — Trend Monitoring <span class="badge cron">CRON</span></h3>
+         <pre>
+TRIGGER: CRON schedule — daily at 8 AM
+
+FLOW:
+1. Fetch trending topics from last 24 hours across 5 sources:
+   ├── YouTube Data API → trending topics for configured keywords
+   ├── Pytrends / Google Trends RSS → spiking search terms
+   ├── Reddit API → hot posts from configured subreddits
+   ├── GNews API → breaking news articles
+   └── RSS feeds → Google News + Christian media feeds
+
+2. Combine all raw items into one list (~100–200 items)
+
+3. Send to LLM with scoring prompt:
+   "Score each trend 1–10 using: volume 30%, growth 30%,
+    engagement 20%, cross-platform 20%.
+    Classify as Justo/Ark/Both. Remove duplicates."
+
+4. Filter: keep only score ≥ 4
+
+5. For each qualifying trend:
+   ├── If Justo → create record in Justo Queue
+   ├── If Ark → create record in Ark Queue
+   └── If Both → create in BOTH queues, link via Cross-Reference ID
+
+6. Compile morning brief:
+   ├── Top 25 Justo trends (by score)
+   ├── Top 25 Ark trends (by score)
+   └── Send via Email
+</pre>
+
+         <h3>Agent 1 — How Each Step Is Done</h3>
+         <table>
+            <tr>
+               <th>Step</th>
+               <th>What we do</th>
+               <th>How we do it (Library / Tool)</th>
+            </tr>
+            <tr>
+               <td>Fetch YouTube trends</td>
+               <td>Search YouTube for videos matching configured keywords, published in the last 24 hours</td>
+               <td>Using <strong>google-api-python-client</strong> — we call YouTube Data API v3's search endpoint with
+                  a 24-hour time filter and sort by view count. We fetch up to 20 results per keyword.</td>
+            </tr>
+            <tr>
+               <td>Fetch Google Trends</td>
+               <td>Get today's trending search terms for India</td>
+               <td>Using <strong>Pytrends</strong> library — we call the trending_searches method with region set to
+                  "india" to get the top 30 spiking search queries.</td>
+            </tr>
+            <tr>
+               <td>Fetch Reddit posts</td>
+               <td>Get hot/rising posts from configured subreddits</td>
+               <td>Using <strong>PRAW</strong> library — we connect to Reddit with a developer account, then fetch the
+                  top 15 hot posts from each configured subreddit (e.g., r/artificial, r/technology, r/Christianity).
+               </td>
+            </tr>
+            <tr>
+               <td>Fetch news</td>
+               <td>Get breaking news headlines</td>
+               <td>Using <strong>requests</strong> library — we call the GNews API's top-headlines endpoint with
+                  language filter set to English, fetching up to 20 articles.</td>
+            </tr>
+            <tr>
+               <td>Fetch RSS feeds</td>
+               <td>Pull headlines from Google News RSS and Christian media RSS feeds</td>
+               <td>Using <strong>feedparser</strong> library — we parse each configured RSS feed URL and extract the
+                  latest 10 entries from each feed.</td>
+            </tr>
+            <tr>
+               <td>LLM scoring</td>
+               <td>Send all ~100–200 collected items to GPT-4o-mini / Claude for scoring and classification</td>
+               <td>Using <strong>openai / anthropic</strong> Python SDK — we send the combined trends list as JSON to the LLM with a
+                  system prompt that instructs it to score each trend 1–10, classify as Justo/Ark/Both, and remove
+                  duplicates. The LLM returns a structured JSON response.</td>
+            </tr>
+            <tr>
+               <td>Filter &amp; create records</td>
+               <td>Keep only trends scoring ≥ 4, create Airtable records for each</td>
+               <td>Using <strong>pyairtable</strong> — for each qualifying trend, we create a new record in the Justo
+                  Queue table, Ark Queue table, or both (linked via Cross-Reference ID) with fields: Topic, Topic
+                  Summary, Trend Score, Source Platforms, Channel Flag, Status = "New".</td>
+            </tr>
+            <tr>
+               <td>Email brief</td>
+               <td>Compile top 25 Justo + top 25 Ark trends and send via Email</td>
+               <td>We compile the morning brief and send it as an email to the marketing team.</td>
+            </tr>
+         </table>
+
+         <h3>📊 Agent 2 — Competitor Gap <span class="badge webhook">WEBHOOK</span></h3>
+         <pre>
+TRIGGER: Airtable webhook → POST /api/agent2 { recordId, tableId }
+
+FLOW:
+1. Read record from Airtable → get topic name
+2. YouTube Data API → search topic, last 14 days, get 50 results
+3. Rank by (0.5 × recency) + (0.5 × views) → pick top 20
+4. YouTube Transcript API → get captions for each video
+   (skip videos without captions — don't use Whisper)
+5. Send to LLM:
+   "Here are 20 videos about [topic]. Analyze angles covered.
+    Find the uncovered angle for [Justo/Ark] channel."
+6. LLM returns: coverage summary, uncovered angle, gap score
+7. Write to Airtable:
+   ├── Competitor Coverage (human-readable)
+   ├── Competitor Coverage JSON (structured for Agent 4)
+   ├── Uncovered Angle
+   ├── Gap Score (High / Medium / Low)
+   └── Status → "Angle Identified"
+8. Email notification → "Competitor scan complete"
+</pre>
+
+         <h3>Agent 2 — How Each Step Is Done</h3>
+         <table>
+            <tr>
+               <th>Step</th>
+               <th>What we do</th>
+               <th>How we do it (Library / Tool)</th>
+            </tr>
+            <tr>
+               <td>Read Airtable record</td>
+               <td>Fetch the approved topic's record to get the topic name and scan window</td>
+               <td>Using <strong>pyairtable</strong> — we use the recordId from the webhook payload to fetch the full
+                  record. We read the "Topic" and "Scan Window" (default 14 days) fields.</td>
+            </tr>
+            <tr>
+               <td>YouTube search</td>
+               <td>Search YouTube for competitor videos on this topic from the last N days</td>
+               <td>Using <strong>google-api-python-client</strong> — we call YouTube Data API v3's search endpoint
+                  filtered by the scan window period (default 14 days) and fetch up to 50 results.</td>
+            </tr>
+            <tr>
+               <td>Rank videos</td>
+               <td>Score each video by (0.5 × recency) + (0.5 × views) and pick top 20</td>
+               <td>Custom ranking function — we calculate a weighted score combining how recent the video is and its
+                  view count, then sort and take the top 20.</td>
+            </tr>
+            <tr>
+               <td>Get transcripts</td>
+               <td>Download the spoken text (captions) of each video</td>
+               <td>Using <strong>youtube-transcript-api</strong> — we pass each video ID to get its auto-generated or
+                  manually uploaded captions as plain text. If a video has no captions, we skip it.</td>
+            </tr>
+            <tr>
+               <td>LLM gap analysis</td>
+               <td>Send all 20 transcripts to GPT-4o-mini / Claude to find what angles competitors covered and what's missing
+               </td>
+               <td>Using <strong>openai / anthropic</strong> SDK — we send the video transcripts as JSON with a prompt asking the
+                  LLM to analyse angles covered, identify the uncovered angle, and rate the gap score (High/Medium/Low).
+               </td>
+            </tr>
+            <tr>
+               <td>Write to Airtable</td>
+               <td>Save the analysis results back to the same record</td>
+               <td>Using <strong>pyairtable</strong> — we update the record with: Competitor Coverage (human-readable
+                  text), Competitor Coverage JSON (structured data for Agent 4), Uncovered Angle, Competitor Count, Gap
+                  Score, and Status → "Angle Identified".</td>
+            </tr>
+            <tr>
+               <td>Email notification</td>
+               <td>Notify the team that competitor scan is complete</td>
+               <td>We send an email to the marketing team with the topic name and gap score.</td>
+            </tr>
+         </table>
+
+         <h3>📚 Agent 3 — Research Depth <span class="badge webhook">WEBHOOK</span></h3>
+         <pre>
+TRIGGER: Airtable webhook → POST /api/agent3 { recordId, tableId }
+
+FLOW:
+1. Read record → get topic, summary, uncovered angle, channel flag
+2. Google Custom Search (free 100/day) → search for facts, data
+3. GNews free tier → recent news articles
+4. IF channel = Ark:
+   └── Bible API → find relevant scripture
+5. Send all research to LLM:
+   "Write a 300–500 word research brief, key facts with sources,
+    and a script outline (hook, 3–5 beats, CTA)"
+6. Write to Airtable:
+   ├── Research Brief
+   ├── Key Facts & Data Points
+   ├── Sources
+   ├── Suggested Script Outline
+   ├── Scripture References (Ark only)
+   └── Status → "Research Ready"
+7. Email notification → "Research ready for [topic]"
+</pre>
+
+         <h3>Agent 3 — How Each Step Is Done</h3>
+         <table>
+            <tr>
+               <th>Step</th>
+               <th>What we do</th>
+               <th>How we do it (Library / Tool)</th>
+            </tr>
+            <tr>
+               <td>Read Airtable record</td>
+               <td>Fetch the record to get topic, uncovered angle, and channel flag</td>
+               <td>Using <strong>pyairtable</strong> — we use the recordId from the webhook payload to read the Topic,
+                  Uncovered Angle, and Channel Flag fields.</td>
+            </tr>
+            <tr>
+               <td>Web search</td>
+               <td>Search the internet for facts, statistics, and background data related to the topic + angle</td>
+               <td>Using <strong>requests</strong> — we call Google Custom Search API (free 100 queries/day) with a
+                  query combining the topic and angle to find articles, reports, and statistics.</td>
+            </tr>
+            <tr>
+               <td>News search</td>
+               <td>Find recent news articles related to the research topic</td>
+               <td>Using <strong>requests</strong> — we call the GNews API's search endpoint to find up to 10 recent
+                  articles with title, description, and URL.</td>
+            </tr>
+            <tr>
+               <td>Bible references</td>
+               <td>Find relevant scripture for Ark channel topics only</td>
+               <td>Using <strong>requests</strong> — for Ark/Both channels, we call the API.Bible search endpoint with
+                  the topic as the query. The API returns matching verses which we format into a readable scripture
+                  reference list.</td>
+            </tr>
+            <tr>
+               <td>LLM research brief</td>
+               <td>Send all collected research data to GPT-4o-mini / Claude to generate a structured brief</td>
+               <td>Using <strong>openai / anthropic</strong> SDK — we send all the Google Search results, news articles, and topic
+                  context as JSON. The LLM generates: a 300–500 word research brief, key facts with sources, and a
+                  script outline (hook, 3–5 beats, CTA).</td>
+            </tr>
+            <tr>
+               <td>Write to Airtable</td>
+               <td>Save the research brief and all supporting data back to the record</td>
+               <td>Using <strong>pyairtable</strong> — we update the record with: Research Brief, Key Facts, Sources,
+                  Script Outline, Scripture References (Ark only), and Status → "Research Ready".</td>
+            </tr>
+            <tr>
+               <td>Email notification</td>
+               <td>Notify the scriptwriter that research is ready</td>
+               <td>We send an email to the assigned scriptwriter with the topic name.</td>
+            </tr>
+         </table>
+
+         <h3>🎯 Agent 4 — SEO Package <span class="badge webhook">WEBHOOK</span></h3>
+         <pre>
+TRIGGER: Airtable webhook → POST /api/agent4 { recordId, tableId }
+
+FLOW:
+1. Read record → get topic, angle, competitor JSON, channel flag
+2. YouTube Autocomplete → get keyword suggestions
+3. Google Autocomplete → get search suggestions
+4. Read Competitor Coverage JSON → extract trending tags
+5. Load channel config:
+   ├── Justo: professional tone, tech brand tags
+   └── Ark: faith-forward tone, Christian brand tags
+6. Send to LLM:
+   "Generate: 5 titles (60–70 chars), SEO description (150–300 words),
+    15–20 tags (within 500 chars), thumbnail concept"
+7. Write to Airtable:
+   ├── Title Options (5 with reasoning + recommended pick)
+   ├── SEO Description
+   ├── Tags
+   ├── Thumbnail Concept
+   ├── Primary Keyword
+   └── SEO Status → "Complete"
+8. Email notification → "SEO package ready for [topic]"
+</pre>
+
+         <h3>Agent 4 — How Each Step Is Done</h3>
+         <table>
+            <tr>
+               <th>Step</th>
+               <th>What we do</th>
+               <th>How we do it (Library / Tool)</th>
+            </tr>
+            <tr>
+               <td>Read Airtable record</td>
+               <td>Fetch the record to get topic, angle, competitor JSON, and channel flag</td>
+               <td>Using <strong>pyairtable</strong> — we read the Topic, Uncovered Angle, Competitor Coverage JSON, and
+                  Channel Flag fields from the record.</td>
+            </tr>
+            <tr>
+               <td>YouTube Autocomplete</td>
+               <td>Get keyword suggestions from YouTube's search suggest</td>
+               <td>Using <strong>requests</strong> — we call YouTube's suggest endpoint (suggestqueries.google.com) with
+                  the topic as query. This returns the same suggestions you see when typing in the YouTube search bar.
+               </td>
+            </tr>
+            <tr>
+               <td>Google Autocomplete</td>
+               <td>Get keyword suggestions from Google's search suggest</td>
+               <td>Using <strong>requests</strong> — we call Google's suggest endpoint with the topic as query. This
+                  returns the same suggestions you see when typing in the Google search bar.</td>
+            </tr>
+            <tr>
+               <td>Extract competitor tags</td>
+               <td>Read the structured JSON from Agent 2's analysis and extract trending tags</td>
+               <td>We parse the <strong>Competitor Coverage JSON</strong> field (already stored in Airtable by Agent 2)
+                  to pull out the tags and keywords competitors are using.</td>
+            </tr>
+            <tr>
+               <td>Channel config</td>
+               <td>Load the appropriate tone and brand tags based on Justo or Ark channel</td>
+               <td>Configuration-based — Justo uses professional tone with tech brand tags; Ark uses faith-forward tone
+                  with Christian brand tags.</td>
+            </tr>
+            <tr>
+               <td>LLM SEO generation</td>
+               <td>Send all keyword data + channel config to GPT-4o-mini / Claude to generate the SEO package</td>
+               <td>Using <strong>openai / anthropic</strong> SDK — we send the topic, angle, autocomplete keywords, competitor tags,
+                  and channel config as JSON. The LLM generates: 5 title options (60–70 chars each), SEO description
+                  (150–300 words), 15–20 tags (within 500 chars), thumbnail concept, and recommended primary keyword.
+               </td>
+            </tr>
+            <tr>
+               <td>Write to Airtable</td>
+               <td>Save the complete SEO package back to the record</td>
+               <td>Using <strong>pyairtable</strong> — we update the record with: Title Options, SEO Description, Tags,
+                  Thumbnail Concept, Primary Keyword, and SEO Status → "Complete".</td>
+            </tr>
+            <tr>
+               <td>Email notification</td>
+               <td>Notify the team that the SEO package is ready</td>
+               <td>We send an email to the marketing team with the topic name.</td>
+            </tr>
+         </table>
+
+         <hr>
+
+         <!-- 5. ERROR HANDLING -->
+         <h2>5. Error Handling Strategy</h2>
+         <table>
+            <tr>
+               <th>Scenario</th>
+               <th>How to handle</th>
+            </tr>
+            <tr>
+               <td>YouTube API rate limit</td>
+               <td>Wait 60 sec, retry once. If still fails, log error, skip to next.</td>
+            </tr>
+            <tr>
+               <td>LLM timeout / error</td>
+               <td>Retry up to 3 times with exponential backoff (2s, 4s, 8s)</td>
+            </tr>
+            <tr>
+               <td>Airtable write fails</td>
+               <td>Retry 3 times. If still fails, log to local file + email alert</td>
+            </tr>
+            <tr>
+               <td>Transcript not available</td>
+               <td>Skip that video — use remaining videos for analysis</td>
+            </tr>
+            <tr>
+               <td>Agent fails completely</td>
+               <td>Write error to Airtable Error Log field + send email alert</td>
+            </tr>
+            <tr>
+               <td>Webhook received but record not found</td>
+               <td>Log and ignore — may be a duplicate/stale webhook</td>
+            </tr>
+         </table>
+
+         <hr>
+
+         <!-- 6. END TO END -->
+         <h2>6. End-to-End Flow Summary</h2>
+         <pre>
+1. CRON (daily 8 AM)
+   └── Agent 1 scans 5 platforms for last 24h trending topics → scores → creates Airtable record
+       Status: NEW
+
+2. Human checks morning email brief → ticks "Approved" ✅
+   └── Airtable sends webhook to /api/agent2
+
+3. Agent 2 receives webhook → scans YouTube → finds gap
+   └── Writes results → Status: ANGLE IDENTIFIED
+   └── Airtable sends webhook to /api/agent3
+
+4. Agent 3 receives webhook → researches topic → writes brief
+   └── Writes results → Status: RESEARCH READY
+
+5. Human scriptwriter writes script → sets Status: SCRIPT FINALISED
+   └── Airtable sends webhook to /api/agent4
+
+6. Agent 4 receives webhook → generates SEO package
+   └── Writes results → SEO Status: COMPLETE
+
+7. Human publishes video using SEO package → Status: PUBLISHED ✅
+</pre>
+
+         <div class="summary-box">
+            <p style="font-size: 20px; font-weight: 700; color: #00d4ff;">3 human touchpoints. 4 automated agents. One
+               Airtable record per topic.</p>
+         </div>
+
+</body>
+
+</html>
